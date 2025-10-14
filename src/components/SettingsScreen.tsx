@@ -110,11 +110,6 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ settings, onSave, onCle
 
     return (
         <div className="max-w-4xl mx-auto">
-            <div className="mb-6">
-                
-                <p className="text-muted-foreground">Customize your attendance tracking preferences.</p>
-            </div>
-
             <div className="space-y-8">
                 {/* Appearance */}
                 <SettingsCard>

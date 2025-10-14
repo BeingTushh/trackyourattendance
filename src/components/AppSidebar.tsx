@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { SidebarBody, SidebarLink, useSidebar } from './ui/sidebar';
-import { IconTerminal2, IconSettings, IconPencil, IconChartInfographic, IconUsers, IconLogout, IconSelector } from '@tabler/icons-react';
+import { IconTerminal2, IconSettings, IconPencil, IconChartInfographic, IconUsers, IconLogout, IconSelector, IconCopy, IconCheck } from '@tabler/icons-react';
 import { motion, ForwardRefComponent, HTMLMotionProps } from "framer-motion";
 import { cn } from '../lib/utils';
 import type { User } from '@supabase/gotrue-js';
@@ -73,6 +73,7 @@ interface AppSidebarProps {
 const AppSidebar: React.FC<AppSidebarProps> = ({ activeView, user, profile, onLogout, onLoginClick, navigate }) => {
     const { setOpen } = useSidebar();
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [emailCopied, setEmailCopied] = useState(false);
     
     const handleSettingsClick = () => {
         navigate('/settings');
@@ -154,7 +155,31 @@ const AppSidebar: React.FC<AppSidebarProps> = ({ activeView, user, profile, onLo
                                         className="fixed inset-0 z-40" 
                                         onClick={() => setDropdownOpen(false)}
                                     ></div>
-                                    <div className="fixed bottom-16 right-4 z-[55] w-auto rounded-md shadow-lg bg-popover border border-border">
+                                    <div className="fixed bottom-16 right-4 z-[55] w-56 rounded-md shadow-lg bg-popover border border-border">
+                                        <div className="p-3 border-b border-border">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center min-w-0 flex-1">
+                                                    <AtSymbolIcon className="h-4 w-4 mr-2 text-muted-foreground shrink-0" />
+                                                    <span className="text-sm text-muted-foreground truncate">{user.email}</span>
+                                                </div>
+                                                <button
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        navigator.clipboard.writeText(user.email || '');
+                                                        setEmailCopied(true);
+                                                        setTimeout(() => setEmailCopied(false), 2000);
+                                                    }}
+                                                    className="p-1.5 rounded-md hover:bg-accent transition-colors shrink-0"
+                                                    aria-label="Copy email"
+                                                >
+                                                    {emailCopied ? (
+                                                        <IconCheck className="h-4 w-4 text-green-500" />
+                                                    ) : (
+                                                        <IconCopy className="h-4 w-4 text-muted-foreground" />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        </div>
                                         <div>
                                             <button 
                                                 onClick={() => {

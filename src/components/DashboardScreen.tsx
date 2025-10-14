@@ -275,6 +275,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({
                         value={chartView}
                         onValueChange={(val) => setChartView(val as 'daily' | 'weekly' | 'monthly')}
                         className="ml-auto"
+                        align="end"
                     />
                 </div>
             </div>
@@ -342,12 +343,6 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({
                 <CardHeader>
                     <CardTitle>Holidays</CardTitle>
                     <div className="flex items-center space-x-2">
-                        {holidayMode === 'list' && (
-                             <button onClick={onOpenAllHolidaysModal} className="text-xs font-medium text-primary hover:underline focus:outline-none">
-                                See all
-                            </button>
-                        )}
-                       
                         <SegmentedControl
                             options={holidayOptions}
                             value={holidayMode}
@@ -401,6 +396,13 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({
                     </div>
                 ) : (
                     <p className="text-sm text-muted-foreground">No holidays this month.</p>
+                )}
+                {holidayMode === 'list' && (
+                    <div className="mt-4 flex justify-center">
+                        <button onClick={onOpenAllHolidaysModal} className="text-sm font-medium text-primary hover:text-primary/80 hover:bg-primary/10 px-4 py-2 rounded-md transition-colors">
+                            See all
+                        </button>
+                    </div>
                 )}
                 </CardContent>
             </Card>

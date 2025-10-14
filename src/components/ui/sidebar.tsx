@@ -78,29 +78,44 @@ export const DesktopSidebar = ({
   const { open, setOpen, animate } = useSidebar();
 
   return (
-    <MotionDiv
-      className={cn(
-        "group h-full hidden md:block bg-background shrink-0 transition-[width] duration-500 ease-in-out",
-        open ? "w-[280px]" : "w-[70px]",
-        className
-      )}
-      {...props}
-    >
-      <div className="relative h-full px-2 py-4 flex flex-col">
-        <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-border to-transparent" />
-        <button 
-          onClick={() => setOpen(!open)} 
-          className={cn(
-            "absolute top-4 left-4 z-10 flex items-center justify-center",
-            "w-12 h-12 rounded-lg text-sidebar-foreground",
-            "hover:bg-sidebar-accent/50 transition-all duration-300"
-          )}
-        >
-          {open ? <IconX size={18} /> : <IconMenu2 size={18} />}
-        </button>
-        <>{children}</>
-      </div>
-    </MotionDiv>
+    <>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-20 hidden md:block"
+            onClick={() => setOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+      <MotionDiv
+        className={cn(
+          "group h-full hidden md:block bg-background fixed left-0 top-0 z-30 border-r border-border shadow-lg transition-[width] duration-300 ease-in-out",
+          open ? "w-[280px]" : "w-[70px]",
+          className
+        )}
+        {...props}
+      >
+        <div className="relative h-full px-2 py-4 flex flex-col">
+          <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-border to-transparent" />
+          <button 
+            onClick={() => setOpen(!open)} 
+            className={cn(
+              "absolute top-4 z-10 flex items-center justify-center",
+              "w-12 h-12 rounded-lg text-sidebar-foreground",
+              "hover:bg-sidebar-accent/50 transition-all duration-300",
+              open ? "left-4" : "left-1/2 -translate-x-1/2"
+            )}
+          >
+            {open ? <IconX size={18} /> : <IconMenu2 size={18} />}
+          </button>
+          <>{children}</>
+        </div>
+      </MotionDiv>
+    </>
   );
 };
 

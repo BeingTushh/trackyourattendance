@@ -279,8 +279,12 @@ const AuthScreen: React.FC = () => {
                 </form>
             )}
             <div className="text-center mt-4">
-                <button onClick={toggleAuthMode} className="text-sm text-primary hover:underline">
-                    {isNewUser ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
+                <button onClick={toggleAuthMode} className="text-sm text-muted-foreground">
+                    {isNewUser ? (
+                        <>Already have an account? <span className="text-primary font-semibold hover:underline">Sign In</span></>
+                    ) : (
+                        <>Don't have an account? <span className="text-primary font-semibold hover:underline">Sign Up</span></>
+                    )}
                 </button>
             </div>
             {error && <p className="mt-4 text-sm text-center text-destructive">{error}</p>}

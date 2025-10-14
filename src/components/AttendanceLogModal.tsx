@@ -134,7 +134,7 @@ const AttendanceLogModal: React.FC<AttendanceLogModalProps> = ({
                     max={scheduledClasses - (parseInt(cancelled, 10) || 0)}
                     value={attended}
                     onChange={handleAttendedChange}
-                    className="focusable-input mt-1 block w-full px-3 py-2 bg-input border border-border rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
+                    className="focusable-input mt-1 block w-full px-3 py-2 bg-background border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
                     autoFocus
                 />
             </div>
@@ -150,7 +150,7 @@ const AttendanceLogModal: React.FC<AttendanceLogModalProps> = ({
                     max={scheduledClasses - (parseInt(attended, 10) || 0)}
                     value={cancelled}
                     onChange={handleCancelledChange}
-                    className="focusable-input mt-1 block w-full px-3 py-2 bg-input border border-border rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
+                    className="focusable-input mt-1 block w-full px-3 py-2 bg-background border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
                 />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}

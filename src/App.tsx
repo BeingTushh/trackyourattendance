@@ -22,7 +22,7 @@ import type { AppData, AttendanceReport, CustomHoliday, PublicProfile, SettingsD
 import { LoadingSpinner } from './components/icons/Icons';
 import { format, isSameDay } from 'date-fns';
 import { Sidebar } from './components/ui/sidebar';
-import { IconLogout } from '@tabler/icons-react';
+import { IconLogout, IconCopy, IconCheck } from '@tabler/icons-react';
 import { UserIcon, AtSymbolIcon } from './components/icons/Icons';
 
 
@@ -55,6 +55,7 @@ const App: React.FC = () => {
   const [isAllHolidaysModalOpen, setIsAllHolidaysModalOpen] = useState(false);
   const [isAddHolidayModalOpen, setIsAddHolidayModalOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
 
   const isDataInitialized = useMemo(() => !!timetable && !!startDate && !!endDate && !!settings, [timetable, startDate, endDate, settings]);
   
@@ -416,7 +417,7 @@ const App: React.FC = () => {
               />
           </Sidebar>
 
-          <main className="flex-1 flex flex-col overflow-y-auto">
+          <main className="flex-1 flex flex-col overflow-y-auto md:ml-[70px]">
               <div className="flex justify-between items-center p-4 border-b border-border">
                 <div className="flex items-center">
                   <h1 className="text-2xl font-bold mr-4">{activeView === 'dashboard' ? 'Dashboard' : 
@@ -446,15 +447,32 @@ const App: React.FC = () => {
                               <UserIcon className="h-4 w-4 mr-2 text-muted-foreground" />
                               <span className="font-medium">{profile?.username || user.email?.split('@')[0]}</span>
                             </div>
-                            <div className="flex items-center">
-                              <AtSymbolIcon className="h-4 w-4 mr-2 text-muted-foreground shrink-0" />
-                              <span className="text-sm text-muted-foreground truncate">{user.email}</span>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center min-w-0 flex-1">
+                                <AtSymbolIcon className="h-4 w-4 mr-2 text-muted-foreground shrink-0" />
+                                <span className="text-sm text-muted-foreground truncate">{user.email}</span>
+                              </div>
+                              <button
+                                onClick={() => {
+                                  navigator.clipboard.writeText(user.email || '');
+                                  setEmailCopied(true);
+                                  setTimeout(() => setEmailCopied(false), 2000);
+                                }}
+                                className="p-1.5 rounded-md hover:bg-accent transition-colors shrink-0"
+                                aria-label="Copy email"
+                              >
+                                {emailCopied ? (
+                                  <IconCheck className="h-4 w-4 text-green-500" />
+                                ) : (
+                                  <IconCopy className="h-4 w-4 text-muted-foreground" />
+                                )}
+                              </button>
                             </div>
                           </div>
                           <div>
                             <button 
                               onClick={() => {
-                                onLogout();
+                                handleLogout();
                                 setProfileDropdownOpen(false);
                               }} 
                               className="flex items-center w-full px-4 py-2 text-sm text-left hover:bg-accent transition-colors text-red-500"

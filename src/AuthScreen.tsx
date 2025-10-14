@@ -16,9 +16,8 @@ const AuthScreen: React.FC = () => {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
-  const debouncedUsername = useDebounce(username, 500);
+  const [usernameError, setUsernameError] = useState('');
+  const [identifierError, setIdentifierError] = useState('');
 
   const passwordStrength = useMemo(() => {
     return PWD_REQUIREMENTS.map(req => ({ ...req, met: req.regex.test(password) }));
@@ -29,33 +28,6 @@ const AuthScreen: React.FC = () => {
   }, [passwordStrength]);
 
   const isPasswordStrongEnough = useMemo(() => passwordStrengthScore === PWD_REQUIREMENTS.length, [passwordStrengthScore]);
-
-  useEffect(() => {
-    const checkUsername = async () => {
-      if (!debouncedUsername) {
-        setUsernameStatus('idle');
-        return;
-      }
-      
-      const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
-      if (!usernameRegex.test(debouncedUsername)) {
-          setUsernameStatus('invalid');
-          return;
-      }
-      
-      setUsernameStatus('checking');
-      try {
-        const available = await dataService.checkUsernameAvailability(debouncedUsername);
-        setUsernameStatus(available ? 'available' : 'taken');
-      } catch (error) {
-        setUsernameStatus('idle');
-      }
-    };
-
-    if (isNewUser) {
-        checkUsername();
-    }
-  }, [debouncedUsername, isNewUser]);
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,19 +38,43 @@ const AuthScreen: React.FC = () => {
     
     setError('');
     setMessage('');
+    setUsernameError('');
+    setIdentifierError('');
     
     if (isNewUser) {
-        if (usernameStatus !== 'available') {
-            setError("Please choose an available and valid username.");
-            return;
-        }
+        // Validate password strength
         if (!isPasswordStrongEnough) {
             setError("Your password does not meet all the requirements.");
             return;
         }
+        
+        // Validate username format
+        const usernameRegex = /^[a-zA-Z0-9_]{3,20}$/;
+        if (!usernameRegex.test(username)) {
+            setUsernameError("Username must be 3-20 characters, letters, numbers, or underscores only.");
+            setError("Username must be 3-20 characters, letters, numbers, or underscores only.");
+            return;
+        }
+        
+        // Check username availability on submit
+        setLoading(true);
+        try {
+            const available = await dataService.checkUsernameAvailability(username.trim());
+            if (!available) {
+                setUsernameError("This username is already taken. Please choose another one.");
+                setError("This username is already taken. Please choose another one.");
+                setLoading(false);
+                return;
+            }
+        } catch (err) {
+            setUsernameError("Failed to check username availability. Please try again.");
+            setError("Failed to check username availability. Please try again.");
+            setLoading(false);
+            return;
+        }
+    } else {
+        setLoading(true);
     }
-    
-    setLoading(true);
 
     try {
         if (isNewUser) {
@@ -123,11 +119,15 @@ const AuthScreen: React.FC = () => {
         }
     } catch (e: any) {
         if (e.message.includes("Invalid login credentials")) {
-            setError("Invalid username or password.");
+            setIdentifierError("Invalid username or password.");
         } else if (e.message.includes("already be registered")) {
-            setError("A user with this email is already registered. Please sign in.");
+            setIdentifierError("A user with this email is already registered. Please sign in.");
         } else if (e.message.includes("Password should be at least 6 characters")) {
             setError("Password must be at least 8 characters long and meet the requirements.");
+        } else if (e.message.includes("duplicate key") || e.message.includes("unique constraint") || e.message.includes("Database error")) {
+            setUsernameError("This username is already taken. Please choose a different username.");
+        } else if (e.message.toLowerCase().includes("username")) {
+            setUsernameError("This username is already taken. Please choose a different username.");
         } else {
             setError(e.message);
         }
@@ -136,19 +136,6 @@ const AuthScreen: React.FC = () => {
     }
   };
   
-  const UsernameStatusIndicator = () => {
-      if (usernameStatus === 'checking') return <LoadingSpinner className="h-4 w-4 text-muted-foreground"/>;
-      if (usernameStatus === 'available') return <CheckCircleIcon className="h-5 w-5 text-green-500" />;
-      if (usernameStatus === 'taken' || usernameStatus === 'invalid') return <XMarkIcon className="h-5 w-5 text-destructive" />;
-      return null;
-  }
-  
-  const getUsernameMessage = () => {
-    if (usernameStatus === 'taken') return <p className="text-xs text-destructive mt-1 h-5 flex items-center">Username is already taken.</p>;
-    if (usernameStatus === 'invalid') return <p className="text-xs text-destructive mt-1 h-5 flex items-center">3-20 characters, letters, numbers, or underscores only.</p>;
-    if (usernameStatus === 'available') return <p className="text-xs text-green-500 mt-1 h-5 flex items-center">Username is available!</p>;
-    return <div className="mt-1 h-5"></div>; // Placeholder for layout stability
-  }
 
   const getStrengthBarColor = (score: number) => {
     if (score === 0) return "bg-border";
@@ -166,7 +153,8 @@ const AuthScreen: React.FC = () => {
       setIdentifier('');
       setPassword('');
       setUsername('');
-      setUsernameStatus('idle');
+      setUsernameError('');
+      setIdentifierError('');
   }
 
   return (
@@ -186,8 +174,14 @@ const AuthScreen: React.FC = () => {
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Email Field Group */}
-                    <div>
-                        <div className="relative">
+                    <div className="relative group">
+                        <motion.div 
+                            className="relative"
+                            animate={identifierError ? {
+                                x: [0, -10, 10, -10, 10, 0],
+                            } : {}}
+                            transition={{ duration: 0.4 }}
+                        >
                             <div className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground">
                                 {isNewUser ? <AtSymbolIcon/> : <UserIcon/>}
                             </div>
@@ -196,33 +190,68 @@ const AuthScreen: React.FC = () => {
                                 type={isNewUser ? "email" : "text"}
                                 placeholder={isNewUser ? "your@email.com" : "Email or Username"}
                                 value={identifier}
-                                onChange={(e) => setIdentifier(e.target.value)}
+                                onChange={(e) => {
+                                    setIdentifier(e.target.value);
+                                    setIdentifierError('');
+                                }}
                                 required
-                                className="focusable-input block w-full pl-10 pr-3 py-2 bg-background border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
+                                className={`focusable-input block w-full pl-10 pr-3 py-2 bg-background rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm transition-colors ${
+                                    identifierError 
+                                        ? 'border-2 border-red-500 focus:border-red-500 focus:ring-red-500' 
+                                        : 'border border-input'
+                                }`}
                             />
-                        </div>
-                        {isNewUser && <div className="mt-1 h-5" />}
+                        </motion.div>
+                        {identifierError && (
+                            <motion.div
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="absolute left-0 top-full mt-1 z-10 px-3 py-2 bg-red-500 text-white text-xs rounded-md shadow-lg"
+                            >
+                                <div className="absolute -top-1 left-4 w-2 h-2 bg-red-500 transform rotate-45"></div>
+                                {identifierError}
+                            </motion.div>
+                        )}
                     </div>
                     
                     {/* Username Field Group */}
                     {isNewUser && (
-                         <div>
-                            <div className="relative">
+                         <div className="relative group">
+                            <motion.div 
+                                className="relative"
+                                animate={usernameError ? {
+                                    x: [0, -10, 10, -10, 10, 0],
+                                } : {}}
+                                transition={{ duration: 0.4 }}
+                            >
                                 <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
                                 <input
                                     id="username"
                                     type="text"
                                     placeholder="Choose a username"
                                     value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
+                                    onChange={(e) => {
+                                        setUsername(e.target.value);
+                                        setUsernameError('');
+                                    }}
                                     required
-                                    className="focusable-input block w-full pl-10 pr-10 py-2 bg-background border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
+                                    className={`focusable-input block w-full pl-10 pr-3 py-2 bg-background rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm transition-colors ${
+                                        usernameError 
+                                            ? 'border-2 border-red-500 focus:border-red-500 focus:ring-red-500' 
+                                            : 'border border-input'
+                                    }`}
                                 />
-                                <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                                    <UsernameStatusIndicator />
-                                </div>
-                            </div>
-                            {getUsernameMessage()}
+                            </motion.div>
+                            {usernameError && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="absolute left-0 top-full mt-1 z-10 px-3 py-2 bg-red-500 text-white text-xs rounded-md shadow-lg"
+                                >
+                                    <div className="absolute -top-1 left-4 w-2 h-2 bg-red-500 transform rotate-45"></div>
+                                    {usernameError}
+                                </motion.div>
+                            )}
                         </div>
                     )}
 
@@ -276,7 +305,7 @@ const AuthScreen: React.FC = () => {
 
                     <button
                         type="submit"
-                        disabled={loading || !isSupabaseConfigured || (isNewUser && (!isPasswordStrongEnough || usernameStatus !== 'available'))}
+                        disabled={loading || !isSupabaseConfigured || (isNewUser && !isPasswordStrongEnough)}
                         className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-medium text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed"
                     >
                         {loading ? <LoadingSpinner className="h-5 w-5"/> : (isNewUser ? 'Sign Up' : 'Sign In')}
@@ -284,11 +313,14 @@ const AuthScreen: React.FC = () => {
                 </form>
             )}
             <div className="text-center mt-4">
-                <button onClick={toggleAuthMode} className="text-sm text-primary hover:underline">
-                    {isNewUser ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
+                <button onClick={toggleAuthMode} className="text-sm text-muted-foreground">
+                    {isNewUser ? (
+                        <>Already have an account? <span className="text-primary font-semibold hover:underline">Sign In</span></>
+                    ) : (
+                        <>Don't have an account? <span className="text-primary font-semibold hover:underline">Sign Up</span></>
+                    )}
                 </button>
             </div>
-            {error && <p className="mt-4 text-sm text-center text-destructive">{error}</p>}
         </div>
       </div>
       <footer className="text-center p-4 text-xs text-muted-foreground mt-8">

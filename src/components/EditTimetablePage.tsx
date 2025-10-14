@@ -91,7 +91,7 @@ const EditTimetablePage: React.FC<EditTimetablePageProps> = ({
                               value={timetable[day] === 0 ? '' : timetable[day]}
                               onChange={(e) => handleTimetableChange(day, e.target.value)}
                               min="0"
-                              className="focusable-input mt-1 block w-full px-3 py-2 bg-input border border-border rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
+                              className="focusable-input mt-1 block w-full px-3 py-2 bg-background border border-input rounded-md shadow-sm placeholder-muted-foreground focus:outline-none sm:text-sm"
                               placeholder="e.g., 4"
                           />
                       </div>

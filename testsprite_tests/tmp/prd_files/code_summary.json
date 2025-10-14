@@ -1,0 +1,356 @@
+{
+  "tech_stack": [
+    "TypeScript",
+    "React",
+    "Vite",
+    "Supabase",
+    "Tailwind CSS",
+    "Framer Motion",
+    "date-fns",
+    "Recharts"
+  ],
+  "features": [
+    {
+      "name": "Authentication",
+      "description": "User authentication with email/password, including sign up, sign in, and password reset functionality",
+      "files": [
+        "src/AuthScreen.tsx",
+        "src/lib/supabaseClient.ts",
+        "src/services/dataService.ts",
+        "supabase/functions/update-password-secure/index.ts"
+      ],
+      "api_doc": {
+        "paths": {
+          "/auth/signup": {
+            "post": {
+              "summary": "Register a new user",
+              "description": "Creates a new user account with email, password and username",
+              "parameters": [
+                {
+                  "name": "email",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "name": "password",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "name": "username",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "/auth/signin": {
+            "post": {
+              "summary": "Sign in a user",
+              "description": "Authenticates a user with email/username and password",
+              "parameters": [
+                {
+                  "name": "identifier",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "name": "password",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "/auth/signout": {
+            "post": {
+              "summary": "Sign out a user",
+              "description": "Logs out the currently authenticated user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Attendance Tracking",
+      "description": "Track and manage daily attendance records, view attendance statistics and reports",
+      "files": [
+        "src/services/attendanceService.ts",
+        "src/components/DashboardScreen.tsx",
+        "src/components/AttendanceLogModal.tsx",
+        "src/components/WeeklyAttendanceChart.tsx"
+      ],
+      "api_doc": {
+        "paths": {
+          "/attendance/records": {
+            "get": {
+              "summary": "Get attendance records",
+              "description": "Retrieves all attendance records for the current user"
+            },
+            "post": {
+              "summary": "Add attendance record",
+              "description": "Adds a new attendance record for a specific date",
+              "parameters": [
+                {
+                  "name": "date",
+                  "in": "body",
+                  "required": true,
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "name": "status",
+                  "in": "body",
+                  "required": true,
+                  "type": "string",
+                  "enum": ["present", "absent"]
+                }
+              ]
+            }
+          },
+          "/attendance/report": {
+            "get": {
+              "summary": "Get attendance report",
+              "description": "Generates an attendance report with statistics and analytics"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Timetable Management",
+      "description": "Create and edit class timetables with subject schedules",
+      "files": [
+        "src/components/EditTimetablePage.tsx",
+        "src/components/EditTimetableScreen.tsx"
+      ],
+      "api_doc": {
+        "paths": {
+          "/timetable": {
+            "get": {
+              "summary": "Get timetable",
+              "description": "Retrieves the current user's timetable"
+            },
+            "put": {
+              "summary": "Update timetable",
+              "description": "Updates the current user's timetable",
+              "parameters": [
+                {
+                  "name": "timetable",
+                  "in": "body",
+                  "required": true,
+                  "type": "object"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Holiday Management",
+      "description": "Add and manage custom holidays and view predefined holidays",
+      "files": [
+        "src/components/AddHolidayModal.tsx",
+        "src/components/AllHolidaysModal.tsx",
+        "src/constants.ts"
+      ],
+      "api_doc": {
+        "paths": {
+          "/holidays": {
+            "get": {
+              "summary": "Get holidays",
+              "description": "Retrieves all holidays including default and custom ones"
+            },
+            "post": {
+              "summary": "Add custom holiday",
+              "description": "Adds a new custom holiday",
+              "parameters": [
+                {
+                  "name": "name",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "name": "date",
+                  "in": "body",
+                  "required": true,
+                  "type": "string",
+                  "format": "date"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Analytics",
+      "description": "View attendance analytics and statistics",
+      "files": [
+        "src/components/AnalyticsScreen.tsx",
+        "src/components/charts/WeeklyAttendanceChart.tsx"
+      ],
+      "api_doc": {
+        "paths": {
+          "/analytics": {
+            "get": {
+              "summary": "Get analytics data",
+              "description": "Retrieves attendance analytics and statistics"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Friends System",
+      "description": "Add friends, view friend profiles, and manage friend requests",
+      "files": [
+        "src/components/FriendsScreen.tsx",
+        "src/components/FriendDetailView.tsx",
+        "src/components/FriendProfileModal.tsx",
+        "src/components/FriendRequestsModal.tsx"
+      ],
+      "api_doc": {
+        "paths": {
+          "/friends": {
+            "get": {
+              "summary": "Get friends list",
+              "description": "Retrieves the current user's friends list"
+            }
+          },
+          "/friends/requests": {
+            "get": {
+              "summary": "Get friend requests",
+              "description": "Retrieves pending friend requests"
+            },
+            "post": {
+              "summary": "Send friend request",
+              "description": "Sends a friend request to another user",
+              "parameters": [
+                {
+                  "name": "username",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "/friends/requests/{id}": {
+            "put": {
+              "summary": "Accept/reject friend request",
+              "description": "Accepts or rejects a friend request",
+              "parameters": [
+                {
+                  "name": "id",
+                  "in": "path",
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "name": "status",
+                  "in": "body",
+                  "required": true,
+                  "type": "string",
+                  "enum": ["accepted", "rejected"]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Settings Management",
+      "description": "Manage user settings including theme, notifications, and attendance preferences",
+      "files": [
+        "src/components/SettingsScreen.tsx",
+        "src/components/ChangePasswordModal.tsx",
+        "src/components/ThemeToggleButton.tsx"
+      ],
+      "api_doc": {
+        "paths": {
+          "/settings": {
+            "get": {
+              "summary": "Get user settings",
+              "description": "Retrieves the current user's settings"
+            },
+            "put": {
+              "summary": "Update user settings",
+              "description": "Updates the current user's settings",
+              "parameters": [
+                {
+                  "name": "settings",
+                  "in": "body",
+                  "required": true,
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "/settings/password": {
+            "put": {
+              "summary": "Change password",
+              "description": "Changes the current user's password",
+              "parameters": [
+                {
+                  "name": "currentPassword",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                },
+                {
+                  "name": "newPassword",
+                  "in": "body",
+                  "required": true,
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Data Persistence",
+      "description": "Store and retrieve user data from Supabase or local storage",
+      "files": [
+        "src/services/dataService.ts",
+        "src/services/storageService.ts"
+      ],
+      "api_doc": {
+        "paths": {
+          "/data": {
+            "get": {
+              "summary": "Get user data",
+              "description": "Retrieves all user data"
+            },
+            "put": {
+              "summary": "Update user data",
+              "description": "Updates all user data",
+              "parameters": [
+                {
+                  "name": "data",
+                  "in": "body",
+                  "required": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "delete": {
+              "summary": "Clear user data",
+              "description": "Clears all user data"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

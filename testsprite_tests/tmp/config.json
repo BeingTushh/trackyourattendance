@@ -1,0 +1,19 @@
+{
+  "status": "commited",
+  "type": "backend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:5173",
+  "backendAuthType": "basic token",
+  "backendUsername": "joe",
+  "backendPassword": "Track@123",
+  "executionArgs": {
+    "projectName": "attendance-tracker",
+    "projectPath": "c:\\Users\\ASUS\\Downloads\\attendance-tracker",
+    "testIds": [],
+    "additionalInstruction": "Focus on security testing, including authentication, data validation, and API security.",
+    "envs": {
+      "API_KEY": "sk-user-JVP1NoOOmlqLBf4jteX5wARd0fh7k79X-lSwVfZQxPet4pWtmuZ-HiBZjNmes17f5QJKTOlOj-AGoSCGmXRqhpbgXq2gs2xeQ8nVB0yYJgb3_yFG5CTSBLT9myJf1z0FJIA"
+    }
+  },
+  "proxy": "http://d3bfb24f-d343-4351-8e98-5ca5b69e8a85:ZAiNZCAiUW5NZ83XoeHIx0LaULzkIzz4@tun.testsprite.com:8080"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Attendance Tracker",
+  "description": "An intelligent attendance tracker for college students. Upload your timetable, set your start date and holidays, and let the app automatically calculate your required attendance, allowed leaves, and more. All data is saved securely in your browser.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}

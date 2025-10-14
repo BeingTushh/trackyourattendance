@@ -1,0 +1,52 @@
+[
+  {
+    "id": "TC001",
+    "title": "verify_user_registration_with_valid_data",
+    "description": "Test the /auth/signup endpoint to ensure it successfully registers a new user when provided with valid email, password, and username."
+  },
+  {
+    "id": "TC002",
+    "title": "verify_user_signin_with_correct_credentials",
+    "description": "Test the /auth/signin endpoint to authenticate a user using valid identifier (email or username) and password."
+  },
+  {
+    "id": "TC003",
+    "title": "verify_user_signout_functionality",
+    "description": "Test the /auth/signout endpoint to ensure the currently authenticated user is logged out successfully."
+  },
+  {
+    "id": "TC004",
+    "title": "verify_add_attendance_record",
+    "description": "Test the /attendance/records POST endpoint to add a new attendance record with a valid date and status (present or absent)."
+  },
+  {
+    "id": "TC005",
+    "title": "verify_retrieve_attendance_records",
+    "description": "Test the /attendance/records GET endpoint to retrieve all attendance records for the current user."
+  },
+  {
+    "id": "TC006",
+    "title": "verify_generate_attendance_report",
+    "description": "Test the /attendance/report GET endpoint to generate and retrieve an attendance report with statistics and analytics."
+  },
+  {
+    "id": "TC007",
+    "title": "verify_get_and_update_timetable",
+    "description": "Test the /timetable GET endpoint to retrieve the current user's timetable and the PUT endpoint to update the timetable with valid data."
+  },
+  {
+    "id": "TC008",
+    "title": "verify_add_and_retrieve_holidays",
+    "description": "Test the /holidays GET endpoint to retrieve all holidays including default and custom ones, and the POST endpoint to add a new custom holiday with valid name and date."
+  },
+  {
+    "id": "TC009",
+    "title": "verify_retrieve_analytics_data",
+    "description": "Test the /analytics GET endpoint to retrieve attendance analytics and statistics data."
+  },
+  {
+    "id": "TC010",
+    "title": "verify_friends_management_endpoints",
+    "description": "Test the /friends GET endpoint to retrieve the friends list, /friends/requests GET to retrieve pending friend requests, /friends/requests POST to send a friend request, and /friends/requests/{id} PUT to accept or reject a friend request."
+  }
+]

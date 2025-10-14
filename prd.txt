@@ -1,0 +1,100 @@
+Product Requirements Document (PRD): Attendance Tracker
+1. Introduction & Vision
+Product: Attendance Tracker
+Vision: To be an intelligent, user-friendly, and indispensable tool for college students to effortlessly manage their attendance, stay above academic requirements, and gain insights into their academic discipline.
+Problem: Students struggle to manually track attendance across multiple subjects, calculate if they meet the required percentage (e.g., 75%), and determine how many classes they can afford to miss. This manual process is error-prone and stressful.
+Solution: The Attendance Tracker automates all calculations. By providing their timetable and semester dates, users get a clear, real-time dashboard of their attendance status, predictive insights, and social features to connect with classmates.
+2. Target Audience & User Personas
+Primary Persona: The Diligent Student
+Goal: To maintain a high attendance percentage and never miss important lectures.
+Needs: A reliable way to log attendance daily, visualize trends, and plan for scheduled leaves without falling behind.
+Secondary Persona: The "Just-Enough" Student
+Goal: To maintain the minimum required attendance percentage with maximum flexibility.
+Needs: To know exactly how many classes they can "bunk" or miss, see the impact of missing a class in real-time, and get warnings if they are close to the threshold.
+3. Features & Requirements
+3.1. Onboarding & Setup (Core)
+Requirement: First-time users must be guided through a simple setup process.
+Features:
+Weekly Timetable Input: Users must be able to input the number of classes for each day from Monday to Saturday.
+Semester Date Selection: Users must select their semester's start and end dates using an intuitive calendar interface.
+Initial Calculation: Upon completing the setup, the app must immediately process this information and navigate the user to their dashboard.
+3.2. Dashboard (Core)
+Requirement: Provide an at-a-glance, real-time overview of the user's current attendance standing.
+Features:
+Key Statistics Cards:
+Current Attendance %: Display the overall attendance percentage based on logged data.
+Classes to Hit Target: Show the number of classes the user must attend to meet their target percentage.
+Remaining Bunks: Calculate and display the number of classes the user can miss without dropping below their target.
+Allowed Leave Days: Predict the number of full days the user can take off based on their schedule and remaining bunks.
+Attendance Trends Chart: A bar chart visualizing attendance data (attended vs. missed) with segmented controls to switch between Daily, Weekly, and Monthly views.
+Daily Log: A scrollable list of all working days in the current month.
+Each item should display the date and the number of scheduled classes.
+Logged days should clearly show the status (e.g., "Attended: 4/5").
+Users must be able to click on a past or current day to open a modal to log or edit attendance.
+Holidays View:
+Display a list of upcoming holidays for the current month.
+Provide a button to view all holidays for the semester.
+Provide a button to add a new custom holiday (e.g., College Fest).
+Allow users to enter an "edit" mode to delete custom holidays or restore default holidays.
+3.3. Analytics Screen (Advanced)
+Requirement: Offer deeper insights into attendance patterns over time.
+Features:
+Attendance Trend Line Chart: A smooth line chart showing the progression of the user's attendance percentage. Must be viewable by week and by month.
+Missed Classes Trend Chart: A line chart showing the total number of missed classes over time. Must be viewable by week and by month.
+Day of Week Performance Radar Chart: A radar chart that visualizes the user's average attendance percentage for each day of the week (Mon-Sat), helping them identify problematic days.
+3.4. User Authentication & Data Sync (Core)
+Requirement: Allow users to create accounts to securely store and sync their data across devices.
+Features:
+Local-First Mode: Unauthenticated users' data must be saved in the browser's local storage.
+Account Creation: Users can sign up using an email, password, and a unique username.
+Sign In: Authenticated users can sign in with their email/username and password.
+Cloud Sync: For authenticated users, all data (timetable, records, settings) must be automatically and securely synced with Supabase.
+3.5. Friends & Social (Engagement)
+Requirement: Foster a sense of community and friendly competition by allowing users to connect with classmates.
+Features:
+Username Search: Users must be able to search for other users by their unique username.
+Friend Requests: Users can send, receive, accept, and decline friend requests. A notification badge should indicate new requests.
+Friends List: Display a list of all accepted friends.
+Friend Detail View: By clicking on a friend, a user can view a summarized version of their friend's attendance dashboard, including their key stats and recent activity.
+3.6. Settings & Management (Core)
+Requirement: Provide users with comprehensive control over the app's behavior and their data.
+Features:
+Appearance: Toggle between Light and Dark themes.
+Attendance Settings:
+Adjust the target attendance percentage.
+Toggle the inclusion of government holidays in calculations.
+Account Management (for logged-in users):
+Update username.
+Change password securely.
+Log out.
+Data Management: A high-friction option to reset and permanently delete all their application data.
+4. Design & UX Principles
+Clarity & Simplicity: The UI must be clean, intuitive, and present complex data in an easily digestible format.
+Responsiveness: The application must be fully functional and visually appealing on all screen sizes, from mobile phones to desktops.
+Efficiency: Key actions like logging attendance should be quick and require minimal clicks.
+Aesthetics: A modern, visually pleasing design with smooth animations (using Framer Motion) to enhance the user experience.
+
+You asked about a "testsprite mcp build server." As this isn't a standard tool, I'll outline the modern, industry-standard approach to testing a React application like this one. You can adapt these principles to any build server or CI/CD (Continuous Integration/Continuous Deployment) platform.
+The goal of automated testing is to ensure your app works as expected and that new changes don't accidentally break existing features.
+Step 1: Choose Your Testing Tools
+You typically need two types of tests:
+Unit/Component Tests: These test small, isolated pieces of your app, like a single React component or a utility function.
+Recommended Tool: Vitest or Jest (test runners) combined with React Testing Library.
+What to test:
+Does the StatCard component correctly display the title and value passed to it?
+Does the attendanceService.getClassesForDay function return the correct number of classes for a given date?
+Does clicking the theme toggle button in SettingsScreen actually try to change the theme?
+End-to-End (E2E) Tests: These tests simulate a real user interacting with your app in a browser. They test entire user flows.
+Recommended Tool: Cypress or Playwright.
+What to test:
+Can a user complete the entire setup flow, land on the dashboard, and see their calculated stats?
+Can a user log in, navigate to the "Edit Schedule" page, change their timetable, and save it?
+Can a user search for a friend, send a request, and see that request in their "Sent" list?
+Step 2: Write Your Tests
+Tests are just code files that live alongside your application code, often in a __tests__ directory or with a .test.tsx extension.
+
+Step 3: Integrate with a Build Server (CI/CD)
+This is where your "build server" concept comes in. Instead of a specific tool like "TestSprite," you'd use a service that automatically runs your tests whenever you push new code.
+Recommended Services: GitHub Actions, Vercel, Netlify.
+Vercel/Netlify: If you deploy your app on these platforms, they have built-in CI/CD. They will automatically try to build your app on every push. You can configure them to run your test command (npm test or yarn test) as part of this build process. If the tests fail, the deployment is automatically stopped.
+GitHub Actions: This is a very powerful and popular option. You create a simple configuration file (e.g., .github/workflows/ci.yml) in your project's repository.

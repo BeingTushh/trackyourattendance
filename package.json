@@ -1,0 +1,30 @@
+{
+  "name": "attendance-tracker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@google/genai": "^1.12.0",
+    "@radix-ui/react-popover": "^1.1.15",
+    "@supabase/gotrue-js": "^2.71.1",
+    "@supabase/supabase-js": "^2.54.0",
+    "@tabler/icons-react": "^3.11.0",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^11.3.12",
+    "lucide-react": "^0.544.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "recharts": "^2.12.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.2",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
